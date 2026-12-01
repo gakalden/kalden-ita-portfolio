@@ -10,11 +10,11 @@ export function drawFlag(ctx, w, h, rise, nodes) {
   ctx.fillStyle='rgba(255,255,255,.22)';
   ctx.fillRect(left,top,right-left,base-top);
   for(let i=1;i<perimeter.length;i++) {
-    ctx.fillStyle=i%2?'rgba(218,37,28,.045)':'rgba(41,22,111,.045)';
+    ctx.fillStyle=i%2?'rgba(218,37,28,.054)':'rgba(41,22,111,.054)';
     ctx.beginPath();ctx.moveTo(cx,peak);ctx.lineTo(...perimeter[i-1]);
     ctx.lineTo(...perimeter[i]);ctx.closePath();ctx.fill();
   }
-  ctx.strokeStyle='rgba(244,225,9,.09)';
+  ctx.strokeStyle='rgba(244,225,9,.108)';
   ctx.lineWidth=Math.min(w,h)*.009;
   ctx.beginPath();ctx.moveTo(right,top);ctx.lineTo(left,top);
   ctx.lineTo(left,base);ctx.lineTo(right,base);ctx.stroke();
@@ -53,7 +53,7 @@ export function drawFlag(ctx, w, h, rise, nodes) {
     ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,base);
     ctx.lineTo(cx,peak);ctx.lineTo(left,base);ctx.closePath();ctx.clip();
     // An opaque tint makes the disc and every ray one continuous surface.
-    ctx.fillStyle='#f0eecf';
+    ctx.fillStyle='#f0edc9';
     ctx.fill(sun);
     ctx.restore();
   };
