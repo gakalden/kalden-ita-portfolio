@@ -62,7 +62,10 @@ const discs = artists.map((artist,i) => {
   btn.addEventListener('pointerenter', e => {
     if (entered && e.pointerType === 'mouse' && i !== selected) select(i);
   });
-  btn.addEventListener('click', () => i === selected && wanted ? halt() : select(i));
+  // Mouse hover may already have started this disc before the click.
+  btn.addEventListener('click', () => {
+    if (i !== selected || !wanted || audio.paused) select(i);
+  });
   btn.addEventListener('contextmenu', event => event.preventDefault());
   const angle = event => {
     const box = btn.getBoundingClientRect();
@@ -151,15 +154,10 @@ export function warm() {
   return catalogRequest;
 }
 const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g,'');
-async function findRecording(i,song) {
-  if (song.deezer) {
-    const row = await jsonp('https://api.deezer.com/track/'+song.deezer,{output:'jsonp'});
-    if (row.preview) return {audio:row.preview,link:row.link,art:row.album.cover_big};
-  }
-  if (song.preview) return {audio:song.preview, art:song.art, link:song.link};
-  if (song.audio) return song;
+async function findRecording(i,song,failed) {
+  const usable = hit => hit?.audio && hit.audio !== failed;
   const ready = metadata.get(song);
-  if (ready?.audio) return ready;
+  if (usable(ready)) return ready;
   if (requests.has(song)) return requests.get(song);
   const a = artists[i];
   const title = normalize(song.title.split(' (')[0]);
@@ -173,16 +171,22 @@ async function findRecording(i,song) {
     if (song.apple) {
       await warm();
       const hit = metadata.get(song);
-      if (hit?.audio) return hit;
+      if (usable(hit)) return hit;
     }
     const data = await jsonp('https://itunes.apple.com/search',{term:query,entity:'song',country:'US',limit:18});
-    const row = data.results?.find(r => r.previewUrl && match(r.trackName,r.artistName));
+    const row = data.results?.find(r => r.previewUrl && r.previewUrl !== failed && match(r.trackName,r.artistName));
     if (!row) throw new Error('No preview');
     return saveApple(row);
   };
   const deezer = async () => {
+    if (song.deezer && !failed) {
+      try {
+        const row = await jsonp('https://api.deezer.com/track/'+song.deezer,{output:'jsonp'});
+        if (row.preview) return {audio:row.preview,link:row.link,art:row.album.cover_big};
+      } catch { /* Try title search below. */ }
+    }
     const data = await jsonp('https://api.deezer.com/search',{q:query,output:'jsonp',limit:18});
-    const row = data.data?.find(r => r.preview && (match(r.title,r.artist.name) || (a.name==='Drain Gang' && normalize(r.title)===title && /bladee|ecco2k|thaiboy/i.test(r.artist.name))));
+    const row = data.data?.find(r => r.preview && r.preview !== failed && (match(r.title,r.artist.name) || (a.name==='Drain Gang' && normalize(r.title)===title && /bladee|ecco2k|thaiboy/i.test(r.artist.name))));
     if (!row) throw new Error('No preview');
     return {audio:row.preview,link:row.link,art:row.album.cover_big};
   };
@@ -218,29 +222,50 @@ function update() {
   pause.textContent = wanted ? 'Pause' : 'Play';
   pause.setAttribute('aria-label',pause.textContent+' playback');
 }
-async function select(i,j=side[i]) {
+const enable = document.createElement('button');
+enable.type = 'button';
+enable.className = 'cta';
+enable.textContent = 'Play music';
+enable.hidden = true;
+enable.onclick = () => select(selected);
+document.querySelector('.exhibit-intro').append(enable);
+
+async function select(i,j=side[i],failed) {
+  enable.hidden = true;
   deck.stop(false);
   closeEmbed();
   const version = ++session;
   const song = artists[i].songs[j];
-  if (loaded !== song) { audio.pause(); loaded = ''; }
+  if (loaded !== song || failed || audio.error) { audio.pause(); loaded = ''; }
   selected = i;
   side[i] = j;
   wanted = true;
   update();
   status.textContent = 'Loading '+song.title+'…';
   try {
-    const hit = await findRecording(i,song);
+    // Start known streams inside the original tap, even on restrictive mobile browsers.
+    const direct = song.preview || song.audio;
+    const hit = loaded === song ? {audio:audio.src}
+      : direct && !failed ? {audio:direct,art:song.art}
+      : await findRecording(i,song,failed);
     if (session !== version || !entered) return;
-    if (loaded !== song) { audio.src = hit.audio; audio.currentTime = song.cue; loaded = song; }
+    if (loaded !== song) { audio.src = hit.audio; audio.currentTime = song.cue || 0; loaded = song; }
     setArt(i,hit.art);
+    const playing = audio.play();
     deck.prepare(hit.audio);
-    await audio.play();
+    await playing;
     if (version !== session) return;
     status.textContent = (song.audio ? 'Playing · ' : 'Playing preview · ')+song.title;
     update();
   } catch(e) {
     if (version !== session) return;
+    if (e.name === 'NotAllowedError') {
+      enable.hidden = false;
+    } else if (!failed && loaded === song) {
+      return select(i,j,audio.src);
+    } else {
+      loaded = '';
+    }
     if (song.video && e.name !== 'NotAllowedError') {
       fallback = document.createElement('iframe');
       fallback.title = song.title + ' · official recording';
@@ -269,11 +294,12 @@ function halt() {
 pause.onclick = () => wanted ? halt() : select(selected);
 audio.addEventListener('ended',() => {
   if (!entered || !wanted) return;
-  if (!side[selected]) select(selected,1);
+  if (side[selected]+1 < artists[selected].songs.length) select(selected,side[selected]+1);
   else select((selected+1)%artists.length,0);
 });
 audio.addEventListener('error',() => {
-  if (!entered || !wanted || !loaded) return;
+  // Pending play() failures are handled by select. This handles mid-stream errors.
+  if (!entered || !wanted || !loaded || !audio.error || !discs[selected].classList.contains('audible')) return;
   status.textContent = 'The preview stream is unavailable. Open the full recording above.';
   loaded = ''; wanted = false; update();
 });

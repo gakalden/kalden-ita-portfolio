@@ -1,5 +1,5 @@
 // The red, blue and yellow are sampled from the supplied Tibetan flag.
-export function drawFlag(ctx, w, h, rise, nodes) {
+export function drawFlag(ctx, w, h, rise) {
   const left=w*.033, right=w*.967, top=h*.09, base=h*.94;
   const cx=w*.525, peak=h*.455, radius=Math.min(w*.062,h*.078);
   const cy=peak+(1-rise)*radius*2.5;
@@ -20,7 +20,6 @@ export function drawFlag(ctx, w, h, rise, nodes) {
   ctx.lineTo(left,base);ctx.lineTo(right,base);ctx.stroke();
 
   const sun=new Path2D();
-  const tips=[];
   const start=(-201*Math.PI/180)-.035;
   let previous=start;
   for(let i=0;i<13;i++) {
@@ -31,30 +30,13 @@ export function drawFlag(ctx, w, h, rise, nodes) {
     sun.lineTo(...tip);
     previous=angle+.035;
     sun.lineTo(cx+Math.cos(previous)*radius,cy+Math.sin(previous)*radius);
-    const ridge=peak+Math.abs(tip[0]-cx)*(base-peak)/(tip[0]<cx?cx-left:right-cx);
-    if(tip[1]<=ridge) tips.push({tip,angle});
   }
   sun.arc(cx,cy,radius,previous,start+2*Math.PI);
   sun.closePath();
-  ctx.lineWidth=.8;
-  ctx.strokeStyle='rgba(25,25,25,.15)';
-  for(const {tip,angle} of tips) {
-    let target,score=Infinity;
-    for(const node of nodes) {
-      const dx=node[0]-cx,dy=node[1]-cy;
-      const distance=1-Math.cos(Math.atan2(dy,dx)-angle)+Math.hypot(dx,dy)/w*.08;
-      if(distance<score){target=node;score=distance;}
-    }
-    ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(...target);ctx.stroke();
-  }
+  ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,base);
+  ctx.lineTo(cx,peak);ctx.lineTo(left,base);ctx.closePath();ctx.clip();
+  // An opaque tint makes the disc and every ray one continuous surface.
+  ctx.fillStyle='#f0ecc3';
+  ctx.fill(sun);
   ctx.restore();
-  return function fillSun() {
-    ctx.save();
-    ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,base);
-    ctx.lineTo(cx,peak);ctx.lineTo(left,base);ctx.closePath();ctx.clip();
-    // An opaque tint makes the disc and every ray one continuous surface.
-    ctx.fillStyle='#f0ecc3';
-    ctx.fill(sun);
-    ctx.restore();
-  };
 }

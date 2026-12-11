@@ -4,71 +4,87 @@ const canvas = home.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 let sunriseStart;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const links = [...home.querySelectorAll('[data-x]')];
-const points = links.map(link => [Number(link.dataset.x),Number(link.dataset.y)]);
-points.push([.48,.38],[.62,.57],[.14,.44],[.87,.31],[.84,.61]);
-const edges = [[0,1],[0,8],[0,6],[1,2],[2,3],[3,1],[1,6],[6,4],[4,8],[6,7],[7,3],[2,9],[9,10],[10,7],[2,5],[5,7]];
-let pointer;
-let width = 0;
-let height = 0;
-function network(time) {
-  if (!home.hidden && width && height) {
-    ctx.clearRect(0,0,width,height);
-    const positions = points.map(([x,y], i) => {
-      const px = x*width, py = y*height;
-      const distance = pointer ? Math.hypot(pointer.x-px,pointer.y-py) : Infinity;
-      const pull = reduced.matches ? 0 : Math.max(0,1-distance/240)*.20;
-      const driftX = reduced.matches ? 0 : Math.sin(time/2100+i)*8;
-      const driftY = reduced.matches ? 0 : Math.cos(time/2450+i)*8;
-      return [px+driftX+(pointer ? (pointer.x-px)*pull : 0),py+driftY+(pointer ? (pointer.y-py)*pull : 0)];
-    });
-    if (sunriseStart === undefined) sunriseStart=time;
-    const progress = Math.min(1,Math.max(0,(time-sunriseStart)/1900));
-    const fillSun = drawFlag(ctx,width,height,reduced.matches?1:1-Math.pow(1-progress,3),positions);
-    edges.forEach(([a,b]) => {
-      const [x,y] = positions[a], [u,v] = positions[b];
-      const near = pointer && Math.min(Math.hypot(pointer.x-x,pointer.y-y),Math.hypot(pointer.x-u,pointer.y-v)) < 100;
-      ctx.strokeStyle = near ? '#343434' : '#a9a9a5';
-      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(u,v); ctx.stroke();
-      if (!reduced.matches) {
-        const t = (time/2800+a*.17+b*.11)%1;
-        ctx.fillStyle = '#424242';
-        ctx.beginPath(); ctx.arc(x+(u-x)*t,y+(v-y)*t,1.5,0,Math.PI*2); ctx.fill();
+const destinations = [...home.querySelectorAll('.network-links a')];
+// First six points anchor links. The smaller junctions can move independently.
+const wideNetwork = {
+  points: [[.17,.32],[.42,.21],[.73,.28],[.45,.53],[.22,.56],[.71,.48],
+           [.31,.39],[.57,.32],[.61,.57],[.84,.39],[.12,.48],[.29,.19]],
+  edges: [[0,11],[11,1],[0,6],[11,6],[1,6],[1,7],[6,7],[7,2],[2,9],[9,5],
+          [7,5],[5,8],[8,3],[7,3],[6,3],[3,4],[6,4],[4,10],[10,0]]
+};
+const narrowNetwork = {
+  points: [[.14,.26],[.55,.19],[.12,.41],[.55,.35],[.19,.60],[.59,.54],
+           [.40,.31],[.41,.50],[.78,.44],[.27,.17],[.46,.62]],
+  edges: [[0,9],[9,1],[0,6],[1,6],[0,2],[6,2],[6,3],[1,3],[2,7],[3,7],
+          [7,4],[4,10],[10,5],[7,5],[5,8],[8,3],[2,4]]
+};
+function positionNetwork(width,height) {
+  const {points,edges} = width < 680 ? narrowNetwork : wideNetwork;
+  const anchors = points.map(([x,y]) => [x*width,y*height]);
+  const mask = new Path2D();
+  mask.rect(0,0,width,height);
+  destinations.forEach((link,i) => {
+    const [x,y] = anchors[i];
+    link.style.left = x+'px';
+    link.style.top = y+'px';
+    mask.rect(x+10,y-12,link.offsetWidth-12,i===2 ? 38 : 24);
+  });
+  return time => {
+    const active = destinations.findIndex(a => a.matches(':hover,:focus-visible'));
+    const nodes = anchors.map(([x,y],i) => reduced.matches || i<destinations.length
+      ? [x,y] : [x+7*Math.sin(time/1800+i),y+6*Math.cos(time/2300+i*3)]);
+    ctx.save();
+    ctx.clip(mask,'evenodd');
+    ctx.lineWidth = .85;
+    edges.forEach(([a,b],i) => {
+      const [x,y] = nodes[a], [u,v] = nodes[b];
+      const lit = active===a || active===b;
+      ctx.strokeStyle = lit ? '#222' : '#23232b55';
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(u,v);
+      ctx.stroke();
+      if (!reduced.matches && (lit || i%4===0)) {
+        let t = (time/(lit ? 1450 : 4500)+i*.37)%1;
+        if (active===b) t=1-t;
+        ctx.fillStyle = lit ? '#111' : '#555';
+        ctx.beginPath();
+        ctx.arc(x+(u-x)*t,y+(v-y)*t,lit ? 2.4 : 1.6,0,2*Math.PI);
+        ctx.fill();
       }
     });
-    fillSun();
-    positions.forEach(([x,y], i) => {
-      if (links[i]) {
-        links[i].style.left = x+'px';
-        links[i].style.top = y+'px';
-      } else {
-        ctx.fillStyle = '#585858';
-        ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill();
-      }
-    });
-  }
+    ctx.fillStyle='#444';
+    for (const [x,y] of nodes.slice(destinations.length)) {
+      ctx.beginPath();
+      ctx.arc(x,y,2.2,0,2*Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
 }
+let frame;
 function layoutHome() {
+  cancelAnimationFrame(frame);
   if (home.hidden) return;
-  width = home.clientWidth; height = home.clientHeight;
+  const width = home.clientWidth, height = home.clientHeight;
   const scale = Math.min(devicePixelRatio,2);
-  canvas.width = width*scale; canvas.height = height*scale;
+  canvas.width = width*scale;
+  canvas.height = height*scale;
   ctx.setTransform(scale,0,0,scale,0,0);
-  network(performance.now());
+  const paintNetwork = positionNetwork(width,height);
+  sunriseStart ??= performance.now();
+  function paint(time) {
+    if (home.hidden) return;
+    const progress = reduced.matches ? 1 : Math.min(1, (time-sunriseStart)/1900);
+    ctx.clearRect(0,0,width,height);
+    drawFlag(ctx,width,height,1-Math.pow(1-progress,3));
+    paintNetwork(time);
+    if (!reduced.matches) frame = requestAnimationFrame(paint);
+  }
+  paint(performance.now());
 }
 new ResizeObserver(layoutHome).observe(home);
-home.addEventListener('pointermove', event => {
-  const bounds = home.getBoundingClientRect();
-  pointer = {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
-});
-home.addEventListener('pointerleave', () => { pointer = undefined; });
-function animate(time) {
-  if (!home.hidden && !document.hidden && width && height) {
-    if (!reduced.matches) network(time);
-  }
-  requestAnimationFrame(animate);
-}
-requestAnimationFrame(animate);
+reduced.addEventListener('change',layoutHome);
 
 document.querySelector('#contact-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -120,7 +136,7 @@ function show(page,focus) {
     layoutHome();
   }
   activePage = page;
-  document.title = page === 'music' ? 'Disc Studies — Digital Music Collage' : 'Kalden Gagyapontsang — ITA Portfolio';
+  document.title = page === 'music' ? 'Disc Studies — Kalden Gagyapontsang' : 'Kalden Gagyapontsang — ITA Portfolio';
   window.scrollTo(0,0);
   if (focus) {
     const heading = document.querySelector('#'+page+' h1, #'+page+' h2');
@@ -175,3 +191,8 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('popstate',() => change(new URL(location.href),null,false));
 change(new URL(location.href),null,false);
+
+// Keep the full introduction available below the map and at its own URL.
+const welcome = document.querySelector('#about .about').cloneNode(true);
+welcome.classList.add('welcome');
+home.after(welcome);
