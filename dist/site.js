@@ -18,21 +18,44 @@ const narrowNetwork = {
   edges: [[0,9],[9,1],[0,6],[1,6],[0,2],[6,2],[6,3],[1,3],[2,7],[3,7],
           [7,4],[4,10],[10,5],[7,5],[5,8],[8,3],[2,4]]
 };
+let pointer;
+home.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || reduced.matches) return;
+  const bounds = home.getBoundingClientRect();
+  pointer = [event.clientX-bounds.left,event.clientY-bounds.top];
+});
+home.addEventListener('pointerleave', () => { pointer = undefined; });
+
 function positionNetwork(width,height) {
   const {points,edges} = width < 680 ? narrowNetwork : wideNetwork;
   const anchors = points.map(([x,y]) => [x*width,y*height]);
-  const mask = new Path2D();
-  mask.rect(0,0,width,height);
+  const widths = destinations.map(link => link.offsetWidth);
+  const offsets = anchors.map(() => [0,0]);
   destinations.forEach((link,i) => {
-    const [x,y] = anchors[i];
-    link.style.left = x+'px';
-    link.style.top = y+'px';
-    mask.rect(x+10,y-12,link.offsetWidth-12,i===2 ? 38 : 24);
+    link.style.left = anchors[i][0]+'px';
+    link.style.top = anchors[i][1]+'px';
   });
   return time => {
     const active = destinations.findIndex(a => a.matches(':hover,:focus-visible'));
-    const nodes = anchors.map(([x,y],i) => reduced.matches || i<destinations.length
-      ? [x,y] : [x+7*Math.sin(time/1800+i),y+6*Math.cos(time/2300+i*3)]);
+    const mask = new Path2D();
+    mask.rect(0,0,width,height);
+    const nodes = anchors.map(([x,y],i) => {
+      const dx = pointer ? pointer[0]-x : 0;
+      const dy = pointer ? pointer[1]-y : 0;
+      const pull = .075*Math.max(0,1-Math.hypot(dx,dy)/160);
+      const offset = offsets[i];
+      if (!reduced.matches) {
+        offset[0] += (2*Math.sin(time/2300+i*2)+dx*pull-offset[0])*.09;
+        offset[1] += (2*Math.cos(time/2700+i*3)+dy*pull-offset[1])*.09;
+      }
+      x += offset[0];
+      y += offset[1];
+      if (destinations[i]) {
+        destinations[i].style.translate = offset[0]+'px '+offset[1]+'px';
+        mask.rect(x+10,y-12,widths[i]-12,i===2 ? 38 : 24);
+      }
+      return [x,y];
+    });
     ctx.save();
     ctx.clip(mask,'evenodd');
     ctx.lineWidth = .85;
@@ -44,12 +67,12 @@ function positionNetwork(width,height) {
       ctx.moveTo(x,y);
       ctx.lineTo(u,v);
       ctx.stroke();
-      if (!reduced.matches && (lit || i%4===0)) {
-        let t = (time/(lit ? 1450 : 4500)+i*.37)%1;
+      if (!reduced.matches && lit) {
+        let t = (time/1900+i*.37)%1;
         if (active===b) t=1-t;
-        ctx.fillStyle = lit ? '#111' : '#555';
+        ctx.fillStyle = '#333';
         ctx.beginPath();
-        ctx.arc(x+(u-x)*t,y+(v-y)*t,lit ? 2.4 : 1.6,0,2*Math.PI);
+        ctx.arc(x+(u-x)*t,y+(v-y)*t,1.8,0,2*Math.PI);
         ctx.fill();
       }
     });

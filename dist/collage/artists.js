@@ -1,7 +1,7 @@
 export default [
   {
     "name": "Snow Strippers",
-    "bio": "Tati and Graham met on Tinder in Florida. By 2021 they were in Detroit, putting out their first singles together. Two years later Lil Uzi Vert was on their remix of “It’s Just a Dream.”",
+    "bio": "Tati and Graham met in Florida and started releasing music together in Detroit in 2021. Two years later, Lil Uzi Vert joined them on a remix of “It’s Just a Dream.”",
     "source": "https://www.dazeddigital.com/music/article/62791/1/snowstrippers-the-internet-under-their-spell-nightkillaz-interview-primavera",
     "artist": "Snow Strippers",
     "songs": [
@@ -28,7 +28,7 @@ export default [
   },
   {
     "name": "Drain Gang",
-    "bio": "The first Drain Gang compilation was a free MediaFire download in the summer of 2013. Imagine hearing this whole crew for the first time because somebody sent you a folder.",
+    "bio": "Drain Gang’s first compilation came out in the summer of 2013 as a free download on MediaFire. I like that a whole group of artists could reach someone through a single shared folder.",
     "source": "https://pitchfork.com/features/cover-story/bladee-interview/",
     "artist": "Bladee",
     "songs": [
@@ -55,7 +55,7 @@ export default [
   },
   {
     "name": "Bladee",
-    "bio": "Ask Bladee if lightning hit him in Thailand and even he sounds a little unsure. He remembers standing by the pool at the house he was renting, seeing the flash and feeling it. After that his memory cuts out.",
+    "bio": "Bladee once described standing by a pool in Thailand when he saw a flash of lightning and felt it hit. He said he couldn’t remember what happened next. Even in his own account, he sounded unsure about the details.",
     "source": "https://www.highsnobiety.com/p/bladee-interview/",
     "artist": "Bladee",
     "songs": [
@@ -81,7 +81,7 @@ export default [
   },
   {
     "name": "Ecco2k",
-    "bio": "Before “Calcium,” before Drain Gang, Ecco and Bladee were schoolmates in a hardcore band. They called it Krossad, Swedish for “crushed.” Now listen to how softly those same two sing on “Girls Just Want to Have Fun.”",
+    "bio": "Before they were in Drain Gang, Ecco2k and Bladee went to school together and played in a hardcore band called Krossad, Swedish for “crushed.” It’s hard to picture that when you hear how softly they sing on “Girls Just Want to Have Fun.”",
     "source": "https://pitchfork.com/reviews/albums/ecco2k-pxe-ep/",
     "artist": "Ecco2k",
     "songs": [
@@ -108,7 +108,7 @@ export default [
   },
   {
     "name": "Yung Lean",
-    "bio": "When “Ginseng Strip 2002” hit the internet, Lean was sixteen. A kid from Stockholm in a bucket hat was shouting out Makaveli in a put-on Southern accent. That clip was a lot of people’s first look at Sad Boys.",
+    "bio": "Yung Lean was sixteen when he released the video for “Ginseng Strip 2002.” For a lot of people, that clip of a teenager from Stockholm in a bucket hat was their introduction to Sad Boys.",
     "source": "https://pitchfork.com/reviews/albums/19827-yung-lean-unknown-memory/",
     "artist": "Yung Lean",
     "songs": [
@@ -135,7 +135,7 @@ export default [
   },
   {
     "name": "Thaiboy Digital",
-    "bio": "Thaiboy had lived in Sweden since he was nine when he had to move back to Thailand. Years later you can see him and Lean together on the streets of Bangkok in “First Class.” Look at the credits: they shot it there in 2019.",
+    "bio": "Thaiboy Digital had lived in Sweden since he was nine when he had to move back to Thailand. In 2019, he and Yung Lean filmed “First Class” together on the streets of Bangkok.",
     "source": "https://www.youtube.com/watch?v=tGS9kN3oh4Q",
     "artist": "Thaiboy Digital",
     "songs": [
@@ -162,7 +162,7 @@ export default [
   },
   {
     "name": "fakemink",
-    "bio": "Before all the attention, mink would draw the curtains and make tracks in his bedroom in Essex. By the time British Vogue interviewed him, he had put out close to 140 bedroom-made singles. “Easter Pink” was just one of them.",
+    "bio": "fakemink made music in his bedroom in Essex with the curtains drawn. By the time British Vogue interviewed him, he’d released close to 140 singles, including “Easter Pink.”",
     "source": "https://www.vogue.co.uk/article/fakemink-interview",
     "artist": "fakemink",
     "songs": [
@@ -188,7 +188,7 @@ export default [
   },
   {
     "name": "Yabujin",
-    "bio": "One of Yabujin’s vanished SoundCloud accounts was called ligonis24. Even its bio was a puzzle: a news story written backwards. The profile disappeared, but people were still piecing together details as small as that bio years later.",
+    "bio": "One of Yabujin’s old SoundCloud accounts went by the name ligonis24. Even the profile had a puzzle in it. The bio was a news story written backwards, and fans were still piecing it together years after the account disappeared.",
     "source": "https://pitchfork.com/thepitch/chasing-yabujin-the-artist-who-secretly-shaped-the-underground-sound-of-the-2020s/",
     "artist": "Yabujin",
     "songs": [
@@ -214,7 +214,7 @@ export default [
   },
   {
     "name": "Crystal Castles",
-    "bio": "There’s an episode of Skins where the band onstage is actually Crystal Castles. That’s Alice Glass singing “Alice Practice.” For some people, finding the song meant tracking down a ripped clip of a British teen drama.",
+    "bio": "Crystal Castles appeared onstage in an episode of the British show Skins. That’s Alice Glass singing “Alice Practice.” Some listeners first came across the song through clips of that performance circulating online.",
     "source": "https://www.youtube.com/watch?v=ar7QXqz0ZSI",
     "artist": "Crystal Castles",
     "songs": [

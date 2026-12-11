@@ -18,7 +18,7 @@ body:has(#music:not([hidden])) header,body:has(#music:not([hidden])) footer{disp
 .platter::after{content:"";position:absolute;inset:42%;border-radius:50%;border:1px solid #fff9;background:conic-gradient(#aaa,#fff,#555,#ccc)}
 .disc.audible .platter{animation-play-state:running}
 .disc-label{position:absolute;top:85%;left:50%;transform:translateX(-50%);font:10px/1.25 var(--mono);color:white;background:#111;padding:4px 6px;border:1px solid #777;white-space:nowrap}
-.disc[aria-pressed=true] .disc-label{color:black;background:white;border-color:white}
+.disc.selected .disc-label{color:black;background:white;border-color:white}
 .liner{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,7vw,115px);padding:25px 0}
 .liner h2{font-size:clamp(28px,4vw,63px);margin:6px 0 14px;line-height:1}
 #artist-bio{font-size:14px;max-width:63ch;color:#cdcdcd;line-height:1.5}
