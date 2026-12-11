@@ -14,6 +14,10 @@ const deck = turntable(audio,volume);
 audio.volume = Number(volume.value);
 volume.oninput = () => { audio.volume = Number(volume.value); deck.volume(); };
 let scratch;
+let hoverTimer;
+function cancelHover() {
+  clearTimeout(hoverTimer);
+}
 let selected = 0;
 const side = artists.map(() => 0);
 let session = 0;
@@ -55,16 +59,21 @@ const discs = artists.map((artist,i) => {
   btn.type = 'button';
   btn.className = 'disc';
   btn.style.cssText = '--x:'+x+'%;--y:'+y+'%;--d:'+d+'%';
-  btn.setAttribute('aria-label','Listen to '+artist.name);
   btn.innerHTML = '<span class="platter"><img alt=""></span><span class="disc-label"></span>';
   btn.querySelector('img').src = artist.songs[0].discArt || printURL(print);
   btn.querySelector('.disc-label').textContent = artist.name;
+  // Give a click priority over the hover that precedes it.
   btn.addEventListener('pointerenter', e => {
-    if (entered && e.pointerType === 'mouse' && i !== selected) select(i);
+    cancelHover();
+    if (entered && e.pointerType === 'mouse' && i !== selected) {
+      hoverTimer = setTimeout(() => select(i), 220);
+    }
   });
-  // Mouse hover may already have started this disc before the click.
+  btn.addEventListener('pointerleave', cancelHover);
+  btn.addEventListener('pointerdown', cancelHover);
   btn.addEventListener('click', () => {
-    if (i !== selected || !wanted || audio.paused) select(i);
+    if (i === selected && wanted) halt();
+    else select(i);
   });
   btn.addEventListener('contextmenu', event => event.preventDefault());
   const angle = event => {
@@ -205,7 +214,9 @@ function update() {
   document.querySelector('#artist-bio').textContent = a.bio;
   document.querySelector('#artist-source').href = a.source;
   discs.forEach((btn,i) => {
-    btn.setAttribute('aria-pressed',String(i === selected));
+    const current = i === selected;
+    btn.classList.toggle('selected',current);
+    btn.setAttribute('aria-label',(current && wanted ? 'Pause ' : 'Play ')+artists[i].name);
     btn.classList.toggle('audible',i === selected && !audio.paused && wanted && loaded === song);
   });
   trackButtons.replaceChildren(...a.songs.map((s,j) => {
@@ -231,6 +242,7 @@ enable.onclick = () => select(selected);
 document.querySelector('.exhibit-intro').append(enable);
 
 async function select(i,j=side[i],failed) {
+  cancelHover();
   enable.hidden = true;
   deck.stop(false);
   closeEmbed();
@@ -283,6 +295,7 @@ async function select(i,j=side[i],failed) {
   }
 }
 function halt() {
+  cancelHover();
   deck.stop(false);
   closeEmbed();
   session++;
