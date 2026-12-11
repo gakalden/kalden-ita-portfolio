@@ -52,3 +52,13 @@ figcaption {font-size:14px;line-height:1.5;color:#bdbdb7;margin-top:14px}
 @media(max-height:600px) and (min-width:680px) {
   .network-title h1 {font-size:min(10vw,15svh)}
 }
+.about-profile .portrait {
+  display:block;
+  width:min(100%,390px);
+  height:auto;
+  margin-top:24px;
+}
+@media(max-width:760px) {
+  .about-profile .portrait {width:min(100%,320px)}
+  .about {gap:24px}
+}
